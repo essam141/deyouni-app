@@ -1,0 +1,21 @@
+{
+  "name": "ديوني — إدارة الديون والحسابات بذكاء",
+  "short_name": "ديوني",
+  "description": "تطبيق مالي شخصي لإدارة الديون والحسابات اليومية بالجنيه السوداني مع حفظ محلي ونسخ احتياطي JSON.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eaf6f1",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
