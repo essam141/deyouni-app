@@ -1,0 +1,9 @@
+{
+  "appId": "com.essam.deyouni",
+  "appName": "ديوني",
+  "webDir": "www",
+  "backgroundColor": "#050f0c",
+  "android": {
+    "backgroundColor": "#050f0c"
+  }
+}
