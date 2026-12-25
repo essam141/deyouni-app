@@ -1,0 +1,12 @@
+{
+  "version": "1.2.0",
+  "versionCode": 120,
+  "releaseDate": "2026-12-25",
+  "notes": [
+    "قفل PIN اختياري من 4 أرقام لحماية بياناتك داخل التطبيق",
+    "تصدير كشف الحساب كصورة عالية الجودة (PNG) أو PDF للطباعة",
+    "تنبيه تلقائي فوري عند صدور تحديث جديد مع زر تحقق يدوي في عن التطبيق"
+  ],
+  "apkUrl": "https://github.com/essam141/deyouni-app/actions",
+  "pwaUrl": "https://essam141.github.io/deyouni-app/"
+}

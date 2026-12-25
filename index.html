@@ -1165,6 +1165,301 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    /* ===== v1.2.0: PIN Lock, Export Statement & Update Notifier ===== */
+    .nav-item { position: relative; }
+    .nav-update-dot {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      margin-left: 8px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f43f5e;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.75);
+      display: none;
+    }
+    .nav-update-dot.show { display: block; }
+
+    .pin-settings-box {
+      margin: 12px 0;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--surface-inner);
+      border: 0.5px solid var(--border-subtle);
+      text-align: right;
+    }
+    .pin-settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .pin-status-pill {
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--text-secondary);
+    }
+    .pin-status-pill.on {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-bright);
+    }
+    .pin-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pin-btn-row .btn {
+      flex: 1;
+      min-width: 100px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+    }
+
+    .update-box {
+      margin: 10px 0 12px;
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: var(--surface-inner);
+      border: 0.5px solid var(--border-subtle);
+      text-align: right;
+    }
+    .update-status-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+    .update-notes-list {
+      text-align: right;
+      margin: 10px 0 14px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--surface-inner);
+      border: 0.5px solid var(--border-subtle);
+      list-style: none;
+    }
+    .update-notes-list li {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-primary);
+      padding: 3px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .update-notes-list li::before {
+      content: "•";
+      color: var(--emerald-bright);
+      font-weight: 900;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* Full-screen PIN Lock Overlay */
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top, 16px) + 16px) 20px calc(env(safe-area-inset-bottom, 16px) + 20px);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(52, 211, 153, 0.28), transparent 45%),
+        radial-gradient(circle at 86% 84%, rgba(244, 63, 94, 0.16), transparent 46%),
+        var(--bg-base, #eaf6f1);
+    }
+    [data-theme="dark"] .pin-overlay {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.22), transparent 45%),
+        radial-gradient(circle at 86% 84%, rgba(244, 63, 94, 0.14), transparent 46%),
+        #071713;
+    }
+    .pin-overlay.hidden { display: none !important; }
+    .pin-panel {
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      padding: 26px 20px 22px;
+      border-radius: 28px;
+      background: var(--card-bg);
+      border: 0.5px solid var(--border-subtle);
+      box-shadow: 0 22px 54px rgba(5, 60, 42, 0.16);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+    }
+    .pin-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .pin-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      min-height: 20px;
+    }
+    .pin-sub.err {
+      color: var(--rose);
+      font-weight: 700;
+    }
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      direction: ltr;
+    }
+    .pin-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid var(--emerald-bright);
+      background: transparent;
+      transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .pin-dot.filled {
+      background: var(--emerald-bright);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+      transform: scale(1.1);
+    }
+    .pin-dot.error {
+      border-color: var(--rose);
+      background: var(--rose);
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.5);
+    }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .pin-dots.shake { animation: pinShake 0.34s ease; }
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+      direction: ltr;
+      margin-bottom: 12px;
+    }
+    .pin-key {
+      height: 58px;
+      border-radius: 18px;
+      border: 0.5px solid var(--border-subtle);
+      background: var(--surface-inner);
+      color: var(--text-primary);
+      font-size: 22px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .pin-key:active {
+      transform: scale(0.93);
+      background: rgba(16, 185, 129, 0.18);
+    }
+    .pin-key.muted {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: transparent;
+      border-color: transparent;
+    }
+    .pin-key.muted:active {
+      background: var(--surface-inner);
+    }
+
+    /* Clean Printable Statement (PDF) */
+    #printStatement { display: none; }
+    @media print {
+      @page { margin: 14mm; size: A4; }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+      }
+      .app-shell, .bottom-nav, .modal-backdrop, .toast, .pin-overlay, .splash-screen, .ambient-bg {
+        display: none !important;
+      }
+      #printStatement {
+        display: block !important;
+        direction: rtl;
+        font-family: 'Cairo', 'Tajawal', Arial, sans-serif;
+        color: #0f172a;
+      }
+      .ps-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #059669;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+      }
+      .ps-brand {
+        font-size: 22px;
+        font-weight: 900;
+        color: #064e3b;
+      }
+      .ps-meta { font-size: 12px; color: #475569; text-align: left; }
+      .ps-summary {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .ps-box {
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 10px;
+        text-align: center;
+      }
+      .ps-box .lbl { font-size: 11px; color: #64748b; margin-bottom: 4px; }
+      .ps-box .val { font-size: 15px; font-weight: 800; }
+      .ps-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      .ps-table th {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+        padding: 8px 6px;
+        text-align: right;
+      }
+      .ps-table td {
+        border: 1px solid #cbd5e1;
+        padding: 7px 6px;
+      }
+      .ps-footer {
+        margin-top: 18px;
+        font-size: 11px;
+        color: #64748b;
+        text-align: center;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1504,6 +1799,7 @@
       <span>النسخ</span>
     </button>
     <button class="nav-item" type="button" id="navAboutBtn">
+      <span class="nav-update-dot" id="navUpdateDot" aria-hidden="true"></span>
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
       <span>عن التطبيق</span>
     </button>
@@ -1591,8 +1887,36 @@
         </svg>
       </div>
       <h2 class="modal-title" style="margin-bottom:4px;">تطبيق ديوني</h2>
-      <div style="margin-bottom:12px;"><span class="badge badge-emerald num">v1.1.0 · Emerald Glass</span></div>
-      <p class="modal-desc">تطبيق مالي شخصي عصري لإدارة الديون والحسابات اليومية (لك وعليك) بالجنيه السوداني، مع حفظ تلقائي وآمن للبيانات داخل جهازك.</p>
+      <div style="margin-bottom:10px;"><span class="badge badge-emerald num">v1.2.0 · Emerald Glass</span></div>
+      <p class="modal-desc" style="margin-bottom:10px;">تطبيق مالي شخصي لإدارة الديون والحسابات اليومية (لك وعليك) بالجنيه السوداني، مع حفظ تلقائي وآمن داخل جهازك.</p>
+
+      <div class="pin-settings-box">
+        <div class="pin-settings-head">
+          <span>قفل التطبيق (PIN)</span>
+          <span class="pin-status-pill" id="pinStatusPill">غير مفعّل</span>
+        </div>
+        <div class="pin-btn-row" id="pinControlsOff">
+          <button class="btn btn-emerald" type="button" id="pinEnableBtn">تفعيل قفل PIN</button>
+        </div>
+        <div class="pin-btn-row" id="pinControlsOn" style="display:none;">
+          <button class="btn btn-glass" type="button" id="pinLockNowBtn">قفل الآن</button>
+          <button class="btn btn-glass" type="button" id="pinChangeBtn">تغيير الرمز</button>
+          <button class="btn btn-rose" type="button" id="pinDisableBtn">إيقاف</button>
+        </div>
+      </div>
+
+      <div class="update-box">
+        <div class="pin-settings-head" style="margin-bottom:6px;">
+          <span>تحديثات التطبيق</span>
+          <span class="pin-status-pill on num" id="updateBadgePill">v1.2.0</span>
+        </div>
+        <div class="update-status-text" id="updateStatusText">اضغط للتحقق من وجود إصدار أحدث على GitHub.</div>
+        <div class="pin-btn-row">
+          <button class="btn btn-glass" type="button" id="checkUpdateBtn">التحقق من التحديثات</button>
+          <button class="btn btn-emerald" type="button" id="openAvailableUpdateBtn" style="display:none;">عرض التحديث</button>
+        </div>
+      </div>
+
       <div class="btn btn-glass btn-full" style="margin-bottom:10px; color:var(--emerald-bright); cursor:default;">Designed By Essam</div>
       <button class="btn btn-emerald btn-full" type="button" data-close="aboutModal">إغلاق</button>
     </div>
@@ -1613,9 +1937,13 @@
   <!-- Modal: Share Statement -->
   <div class="modal-backdrop" id="shareModal">
     <div class="modal-card">
-      <h2 class="modal-title">مشاركة كشف الحساب</h2>
-      <p class="modal-desc" style="margin-bottom:10px;">انسخ الملخص المنسق أو افتح واتساب لإرساله مباشرة.</p>
-      <textarea class="input" id="sharePreviewText" rows="7" readonly style="font-size:12.5px; line-height:1.65; margin-bottom:14px;"></textarea>
+      <h2 class="modal-title">تصدير ومشاركة كشف الحساب</h2>
+      <p class="modal-desc" style="margin-bottom:10px;">صدّر الكشف كصورة أو PDF، أو أرسل الملخص مباشرة عبر واتساب.</p>
+      <textarea class="input" id="sharePreviewText" rows="6" readonly style="font-size:12.5px; line-height:1.65; margin-bottom:12px;"></textarea>
+      <div class="export-grid">
+        <button class="btn btn-emerald" type="button" id="exportStmtPngBtn">صورة (PNG)</button>
+        <button class="btn btn-glass" type="button" id="exportStmtPdfBtn">PDF / طباعة</button>
+      </div>
       <div style="display:flex; flex-direction:column; gap:8px;">
         <button class="btn btn-emerald btn-full" type="button" id="shareWhatsAppBtn">فتح في واتساب</button>
         <button class="btn btn-glass btn-full" type="button" id="copyShareTextBtn">نسخ النص</button>
@@ -1623,6 +1951,68 @@
       </div>
     </div>
   </div>
+
+
+  <!-- Modal: Update Available -->
+  <div class="modal-backdrop" id="updateModal">
+    <div class="modal-card" style="text-align:center;">
+      <div style="margin-bottom:10px;"><span class="badge badge-emerald num" id="updateModalVer">تحديث جديد</span></div>
+      <h2 class="modal-title" style="margin-bottom:6px;">يتوفر إصدار جديد من ديوني</h2>
+      <p class="modal-desc" style="margin-bottom:8px;">للحفاظ على بياناتك، يُنصح بأخذ نسخة احتياطية JSON قبل تثبيت التحديث الجديد فوق الحالي.</p>
+      <ul class="update-notes-list" id="updateNotesList"></ul>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-emerald btn-full" type="button" id="updateDownloadBtn">تحميل التحديث الجديد</button>
+        <button class="btn btn-glass btn-full" type="button" id="updateBackupFirstBtn">خذ نسخة احتياطية أولاً</button>
+        <button class="btn btn-glass btn-full" type="button" data-close="updateModal">ذكرني لاحقاً</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-screen PIN Lock / Setup Overlay -->
+  <div class="pin-overlay hidden" id="pinOverlay" role="dialog" aria-modal="true" aria-label="قفل التطبيق">
+    <div class="pin-panel">
+      <div class="brand-icon" style="width:54px; height:54px; border-radius:17px; margin:0 auto 12px; background:linear-gradient(145deg,#0e7a56,#063d2e); border-color:rgba(52,211,153,0.42);">
+        <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+          <path d="M11 33 C20 46, 28 43, 32 32 C36 21, 44 18, 53 31" stroke="url(#waveGradPin)" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M11 33 C20 46, 28 43, 32 32 C36 21, 44 18, 53 31" stroke="rgba(255,255,255,0.45)" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="11" cy="33" r="4.8" fill="#6ee7b7"/>
+          <circle cx="53" cy="31" r="4.8" fill="#fb7185"/>
+          <defs>
+            <linearGradient id="waveGradPin" x1="11" y1="33" x2="53" y2="31" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="50%" stop-color="#ecfdf5"/>
+              <stop offset="100%" stop-color="#fb7185"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="pin-title" id="pinOverlayTitle">أدخل رمز PIN</div>
+      <div class="pin-sub" id="pinOverlaySub">لفتح تطبيق ديوني</div>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div class="pin-pad" id="pinPad">
+        <button class="pin-key" type="button" data-pin-key="1">1</button>
+        <button class="pin-key" type="button" data-pin-key="2">2</button>
+        <button class="pin-key" type="button" data-pin-key="3">3</button>
+        <button class="pin-key" type="button" data-pin-key="4">4</button>
+        <button class="pin-key" type="button" data-pin-key="5">5</button>
+        <button class="pin-key" type="button" data-pin-key="6">6</button>
+        <button class="pin-key" type="button" data-pin-key="7">7</button>
+        <button class="pin-key" type="button" data-pin-key="8">8</button>
+        <button class="pin-key" type="button" data-pin-key="9">9</button>
+        <button class="pin-key muted" type="button" id="pinCancelBtn">إلغاء</button>
+        <button class="pin-key" type="button" data-pin-key="0">0</button>
+        <button class="pin-key muted" type="button" data-pin-key="del" aria-label="مسح">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Statement (PDF) -->
+  <div id="printStatement" aria-hidden="true"></div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2456,6 +2846,640 @@
       const dismissSplash = () => splash.classList.add('hidden');
       splash.addEventListener('click', dismissSplash);
       setTimeout(dismissSplash, 1400);
+
+
+      /* ===== v1.2.0: Constants, PIN Lock, Statement Export & Update Checker ===== */
+      const APP_VERSION = '1.2.0';
+      const PIN_STORAGE_KEY = 'deyouni_pin_v1';
+      const UPDATE_JSON_URL = 'https://essam141.github.io/deyouni-app/version.json';
+
+      /* ---- Simple salted hash for local 4-digit PIN (works offline / non-HTTPS) ---- */
+      function hashPin(pin) {
+        const s = 'dy_em_' + pin + '_sdg_v1';
+        let h1 = 0xdeadbeef ^ s.length;
+        let h2 = 0x41c6ce57 ^ s.length;
+        for (let i = 0; i < s.length; i++) {
+          const ch = s.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+      }
+
+      function getPinConfig() {
+        try {
+          const raw = localStorage.getItem(PIN_STORAGE_KEY);
+          if (!raw) return { enabled: false, hash: null };
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.enabled && typeof parsed.hash === 'string') return parsed;
+        } catch (err) {}
+        return { enabled: false, hash: null };
+      }
+      function savePinConfig(cfg) {
+        try {
+          if (cfg && cfg.enabled && cfg.hash) {
+            localStorage.setItem(PIN_STORAGE_KEY, JSON.stringify({ enabled: true, hash: cfg.hash }));
+          } else {
+            localStorage.removeItem(PIN_STORAGE_KEY);
+          }
+        } catch (err) {}
+        syncPinSettingsUI();
+      }
+
+      function syncPinSettingsUI() {
+        const cfg = getPinConfig();
+        const pill = document.getElementById('pinStatusPill');
+        const offRow = document.getElementById('pinControlsOff');
+        const onRow = document.getElementById('pinControlsOn');
+        if (!pill || !offRow || !onRow) return;
+        if (cfg.enabled) {
+          pill.textContent = 'مفعّل';
+          pill.classList.add('on');
+          offRow.style.display = 'none';
+          onRow.style.display = 'flex';
+        } else {
+          pill.textContent = 'غير مفعّل';
+          pill.classList.remove('on');
+          offRow.style.display = 'flex';
+          onRow.style.display = 'none';
+        }
+      }
+
+      /* PIN Overlay Controller */
+      let pinMode = 'unlock'; // unlock | set1 | set2 | verify-disable | verify-change
+      let pinBuffer = '';
+      let pinTempFirst = '';
+      let lastHiddenAt = 0;
+
+      const pinOverlay = document.getElementById('pinOverlay');
+      const pinOverlayTitle = document.getElementById('pinOverlayTitle');
+      const pinOverlaySub = document.getElementById('pinOverlaySub');
+      const pinDotsEl = document.getElementById('pinDots');
+      const pinCancelBtn = document.getElementById('pinCancelBtn');
+
+      function updatePinDots(isError = false) {
+        const dots = pinDotsEl.querySelectorAll('.pin-dot');
+        dots.forEach((d, idx) => {
+          d.classList.toggle('filled', idx < pinBuffer.length && !isError);
+          d.classList.toggle('error', isError);
+        });
+      }
+
+      function showPinOverlay(mode) {
+        pinMode = mode;
+        pinBuffer = '';
+        pinOverlaySub.classList.remove('err');
+        updatePinDots(false);
+        if (mode === 'unlock') {
+          pinOverlayTitle.textContent = 'أدخل رمز PIN';
+          pinOverlaySub.textContent = 'لفتح تطبيق ديوني';
+          pinCancelBtn.style.visibility = 'hidden';
+        } else if (mode === 'set1') {
+          pinTempFirst = '';
+          pinOverlayTitle.textContent = 'تعيين رمز PIN';
+          pinOverlaySub.textContent = 'اختر 4 أرقام لحماية بياناتك';
+          pinCancelBtn.style.visibility = 'visible';
+        } else if (mode === 'set2') {
+          pinOverlayTitle.textContent = 'تأكيد رمز PIN';
+          pinOverlaySub.textContent = 'أعد إدخال نفس الـ 4 أرقام';
+          pinCancelBtn.style.visibility = 'visible';
+        } else if (mode === 'verify-disable') {
+          pinOverlayTitle.textContent = 'إيقاف قفل PIN';
+          pinOverlaySub.textContent = 'أدخل الرمز الحالي للتأكيد';
+          pinCancelBtn.style.visibility = 'visible';
+        } else if (mode === 'verify-change') {
+          pinOverlayTitle.textContent = 'تغيير رمز PIN';
+          pinOverlaySub.textContent = 'أدخل الرمز الحالي أولاً';
+          pinCancelBtn.style.visibility = 'visible';
+        }
+        pinOverlay.classList.remove('hidden');
+      }
+
+      function hidePinOverlay() {
+        pinOverlay.classList.add('hidden');
+        pinBuffer = '';
+        updatePinDots(false);
+      }
+
+      function triggerPinError(msg) {
+        pinOverlaySub.textContent = msg;
+        pinOverlaySub.classList.add('err');
+        updatePinDots(true);
+        pinDotsEl.classList.remove('shake');
+        void pinDotsEl.offsetWidth;
+        pinDotsEl.classList.add('shake');
+        setTimeout(() => {
+          pinBuffer = '';
+          updatePinDots(false);
+        }, 420);
+      }
+
+      function handlePinComplete(code) {
+        const cfg = getPinConfig();
+        const enteredHash = hashPin(code);
+
+        if (pinMode === 'unlock') {
+          if (enteredHash === cfg.hash) {
+            hidePinOverlay();
+            checkForUpdates(false);
+          } else {
+            triggerPinError('الرمز غير صحيح، حاول مرة أخرى');
+          }
+        } else if (pinMode === 'set1') {
+          pinTempFirst = code;
+          setTimeout(() => showPinOverlay('set2'), 120);
+        } else if (pinMode === 'set2') {
+          if (code === pinTempFirst) {
+            savePinConfig({ enabled: true, hash: hashPin(code) });
+            hidePinOverlay();
+            showToast('تم تفعيل قفل PIN بنجاح');
+          } else {
+            pinTempFirst = '';
+            triggerPinError('الرمزان غير متطابقين، أعد المحاولة');
+            setTimeout(() => showPinOverlay('set1'), 750);
+          }
+        } else if (pinMode === 'verify-disable') {
+          if (enteredHash === cfg.hash) {
+            savePinConfig({ enabled: false, hash: null });
+            hidePinOverlay();
+            showToast('تم إيقاف قفل PIN');
+          } else {
+            triggerPinError('الرمز الحالي غير صحيح');
+          }
+        } else if (pinMode === 'verify-change') {
+          if (enteredHash === cfg.hash) {
+            setTimeout(() => showPinOverlay('set1'), 120);
+          } else {
+            triggerPinError('الرمز الحالي غير صحيح');
+          }
+        }
+      }
+
+      document.getElementById('pinPad').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pin-key]');
+        if (!btn) return;
+        const key = btn.dataset.pinKey;
+        if (key === 'del') {
+          pinBuffer = pinBuffer.slice(0, -1);
+          pinOverlaySub.classList.remove('err');
+          updatePinDots(false);
+          return;
+        }
+        if (pinBuffer.length >= 4) return;
+        pinBuffer += key;
+        pinOverlaySub.classList.remove('err');
+        updatePinDots(false);
+        if (pinBuffer.length === 4) {
+          const completed = pinBuffer;
+          setTimeout(() => handlePinComplete(completed), 110);
+        }
+      });
+
+      pinCancelBtn.addEventListener('click', () => {
+        if (pinMode !== 'unlock') hidePinOverlay();
+      });
+      document.getElementById('pinEnableBtn').addEventListener('click', () => {
+        closeModal('aboutModal');
+        showPinOverlay('set1');
+      });
+      document.getElementById('pinChangeBtn').addEventListener('click', () => {
+        closeModal('aboutModal');
+        showPinOverlay('verify-change');
+      });
+      document.getElementById('pinDisableBtn').addEventListener('click', () => {
+        closeModal('aboutModal');
+        showPinOverlay('verify-disable');
+      });
+      document.getElementById('pinLockNowBtn').addEventListener('click', () => {
+        closeModal('aboutModal');
+        showPinOverlay('unlock');
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!getPinConfig().enabled) return;
+        if (document.hidden) {
+          lastHiddenAt = Date.now();
+        } else if (lastHiddenAt && Date.now() - lastHiddenAt > 30000) {
+          showPinOverlay('unlock');
+        }
+      });
+
+      /* ---- Export Account Statement as PNG Image (Canvas) ---- */
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      async function exportStatementAsPNG(acc) {
+        const sum = getAccountSummary(acc);
+        const txs = state.transactions
+          .filter((t) => t.accountId === acc.id)
+          .slice()
+          .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
+
+        // Compute running balances
+        let running = 0;
+        const rowsAll = txs.map((t) => {
+          running += (t.flow === 'out' ? Number(t.amount) : -Number(t.amount));
+          return { ...t, balanceAfter: running };
+        });
+        const shownRows = rowsAll.slice(-20).reverse();
+
+        const W = 1080;
+        const rowH = 66;
+        const tableHeaderH = 58;
+        const bodyH = Math.max(shownRows.length, 1) * rowH;
+        const H = 560 + tableHeaderH + bodyH + 110;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Background gradient (Emerald Glass Light)
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, '#eaf6f1');
+        bgGrad.addColorStop(0.5, '#f2fbf7');
+        bgGrad.addColorStop(1, '#e1f4ec');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Top soft glow
+        const glow = ctx.createRadialGradient(900, 120, 20, 900, 120, 420);
+        glow.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+        glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, 520);
+
+        // Header Bar
+        ctx.fillStyle = '#063d2e';
+        drawRoundedRect(ctx, 56, 48, 86, 86, 24);
+        ctx.fill();
+
+        // Draw minimal wave mark inside logo badge
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 8;
+        const wGrad = ctx.createLinearGradient(72, 92, 126, 88);
+        wGrad.addColorStop(0, '#34d399');
+        wGrad.addColorStop(0.5, '#ecfdf5');
+        wGrad.addColorStop(1, '#fb7185');
+        ctx.strokeStyle = wGrad;
+        ctx.beginPath();
+        ctx.moveTo(74, 92);
+        ctx.bezierCurveTo(86, 112, 94, 108, 99, 91);
+        ctx.bezierCurveTo(104, 74, 114, 70, 124, 89);
+        ctx.stroke();
+        ctx.fillStyle = '#6ee7b7';
+        ctx.beginPath(); ctx.arc(74, 92, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath(); ctx.arc(124, 89, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Brand & Date
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#064e3b';
+        ctx.font = 'bold 40px Cairo, Tajawal, Arial, sans-serif';
+        ctx.fillText('كشف حساب — ديوني', 920, 92);
+        ctx.fillStyle = '#2b4e41';
+        ctx.font = '24px Cairo, Tajawal, Arial, sans-serif';
+        ctx.fillText(`تاريخ التصدير: ${fmtDateDisplay(todayISO())}`, 920, 130);
+
+        // Hero Card
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        drawRoundedRect(ctx, 56, 172, W - 112, 190, 30);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(5,150,105,0.25)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const statusText = sum.net === 0
+          ? 'حساب مصفّى'
+          : (sum.net > 0 ? 'مدين — لك عليه' : 'دائن — له عليك');
+        const statusColor = sum.net === 0 ? '#475569' : (sum.net > 0 ? '#059669' : '#e11d48');
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#064e3b';
+        ctx.font = 'bold 44px Cairo, Tajawal, Arial, sans-serif';
+        ctx.fillText(acc.name, W - 96, 245);
+        ctx.fillStyle = statusColor;
+        ctx.font = 'bold 28px Cairo, Tajawal, Arial, sans-serif';
+        ctx.fillText(statusText, W - 96, 298);
+        if (acc.phone) {
+          ctx.fillStyle = '#4e6f63';
+          ctx.font = '22px Cairo, Tajawal, Arial, sans-serif';
+          ctx.fillText(acc.phone, W - 96, 336);
+        }
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#4e6f63';
+        ctx.font = '24px Cairo, Tajawal, Arial, sans-serif';
+        ctx.fillText('الرصيد الحالي', 96, 232);
+        ctx.fillStyle = statusColor;
+        ctx.font = 'bold 54px Cairo, Tajawal, Arial, sans-serif';
+        ctx.fillText(`${fmt(sum.absBalance)} ج.س`, 96, 302);
+
+        // Summary Strip (3 cards)
+        const boxW = (W - 112 - 36) / 3;
+        const boxes = [
+          { lbl: 'إجمالي الوارد', val: `${fmt(sum.totalIn)} ج.س`, color: '#059669' },
+          { lbl: 'إجمالي المنصرف', val: `${fmt(sum.totalOut)} ج.س`, color: '#e11d48' },
+          { lbl: 'عدد الحركات', val: `${rowsAll.length}`, color: '#064e3b' }
+        ];
+        boxes.forEach((b, i) => {
+          const x = W - 56 - boxW - i * (boxW + 18);
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          drawRoundedRect(ctx, x, 390, boxW, 118, 22);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(5,150,105,0.2)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#4e6f63';
+          ctx.font = '22px Cairo, Tajawal, Arial, sans-serif';
+          ctx.fillText(b.lbl, x + boxW / 2, 434);
+          ctx.fillStyle = b.color;
+          ctx.font = 'bold 34px Cairo, Tajawal, Arial, sans-serif';
+          ctx.fillText(b.val, x + boxW / 2, 480);
+        });
+
+        // Table Container
+        const tX = 56, tY = 536, tW = W - 112;
+        ctx.fillStyle = 'rgba(255,255,255,0.86)';
+        drawRoundedRect(ctx, tX, tY, tW, tableHeaderH + bodyH, 24);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(5,150,105,0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Table Header
+        ctx.fillStyle = '#d1fae5';
+        drawRoundedRect(ctx, tX, tY, tW, tableHeaderH, 24);
+        ctx.fill();
+        ctx.fillRect(tX, tY + 24, tW, tableHeaderH - 24);
+
+        ctx.fillStyle = '#065f46';
+        ctx.font = 'bold 23px Cairo, Tajawal, Arial, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('التاريخ', tX + tW - 24, tY + 38);
+        ctx.fillText('التفاصيل', tX + tW - 190, tY + 38);
+        ctx.textAlign = 'center';
+        ctx.fillText('العملية', tX + 410, tY + 38);
+        ctx.textAlign = 'left';
+        ctx.fillText('المبلغ', tX + 270, tY + 38);
+        ctx.fillText('الرصيد', tX + 24, tY + 38);
+
+        if (shownRows.length === 0) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#4e6f63';
+          ctx.font = '26px Cairo, Tajawal, Arial, sans-serif';
+          ctx.fillText('لا توجد حركات مسجلة بعد', W / 2, tY + tableHeaderH + 42);
+        } else {
+          shownRows.forEach((r, idx) => {
+            const ry = tY + tableHeaderH + idx * rowH;
+            if (idx > 0) {
+              ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(tX + 16, ry);
+              ctx.lineTo(tX + tW - 16, ry);
+              ctx.stroke();
+            }
+            const note = (r.note || '—').length > 26 ? r.note.slice(0, 26) + '…' : (r.note || '—');
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#334155';
+            ctx.font = '21px Cairo, Tajawal, Arial, sans-serif';
+            ctx.fillText(fmtDateDisplay(r.date), tX + tW - 24, ry + 41);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(note, tX + tW - 190, ry + 41);
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = r.flow === 'in' ? '#059669' : '#e11d48';
+            ctx.font = 'bold 21px Cairo, Tajawal, Arial, sans-serif';
+            ctx.fillText(r.flow === 'in' ? 'وارد' : 'منصرف', tX + 410, ry + 41);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = r.flow === 'in' ? '#059669' : '#e11d48';
+            ctx.font = 'bold 23px Cairo, Tajawal, Arial, sans-serif';
+            ctx.fillText(fmt(r.amount), tX + 270, ry + 41);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(fmt(Math.abs(r.balanceAfter)), tX + 24, ry + 41);
+          });
+        }
+
+        // Footer
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#4e6f63';
+        ctx.font = '21px Cairo, Tajawal, Arial, sans-serif';
+        const extraNote = rowsAll.length > 20 ? ` (عرض آخر 20 من أصل ${rowsAll.length} حركة)` : '';
+        ctx.fillText(`تم التصدير من تطبيق ديوني · جميع المبالغ بالجنيه السوداني (ج.س)${extraNote}`, W / 2, H - 46);
+
+        const safeName = acc.name.replace(/[^\u0600-\u06FFa-zA-Z0-9_-]/g, '_');
+        const fileName = `deyouni-${safeName}-${todayISO()}.png`;
+
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            showToast('تعذر إنشاء الصورة');
+            return;
+          }
+          try {
+            const file = new File([blob], fileName, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: `كشف حساب ${acc.name}` });
+              showToast('تم فتح المشاركة');
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('تم حفظ صورة كشف الحساب');
+        }, 'image/png');
+      }
+
+      /* ---- Export Account Statement as Printable PDF ---- */
+      function exportStatementAsPDF(acc) {
+        const sum = getAccountSummary(acc);
+        const txs = state.transactions
+          .filter((t) => t.accountId === acc.id)
+          .slice()
+          .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
+
+        let running = 0;
+        const rowsHtml = txs.map((t) => {
+          running += (t.flow === 'out' ? Number(t.amount) : -Number(t.amount));
+          const flowLabel = t.flow === 'in' ? 'وارد' : 'منصرف';
+          const color = t.flow === 'in' ? '#059669' : '#e11d48';
+          return `
+            <tr>
+              <td>${escapeHtml(fmtDateDisplay(t.date))}</td>
+              <td>${escapeHtml(t.note || '—')}</td>
+              <td style="color:${color}; font-weight:700;">${flowLabel}</td>
+              <td style="color:${color}; font-weight:700;">${fmt(t.amount)} ج.س</td>
+              <td style="font-weight:700;">${fmt(Math.abs(running))} ج.س</td>
+            </tr>`;
+        }).join('');
+
+        const statusText = sum.net === 0
+          ? 'حساب مصفّى'
+          : (sum.net > 0 ? 'مدين — لك عليه' : 'دائن — له عليك');
+
+        const printEl = document.getElementById('printStatement');
+        printEl.innerHTML = `
+          <div class="ps-header">
+            <div>
+              <div class="ps-brand">كشف حساب — تطبيق ديوني</div>
+              <div style="font-size:15px; font-weight:700; margin-top:4px;">${escapeHtml(acc.name)} ${acc.phone ? '· ' + escapeHtml(acc.phone) : ''}</div>
+            </div>
+            <div class="ps-meta">
+              <div>تاريخ الطباعة: ${escapeHtml(fmtDateDisplay(todayISO()))}</div>
+              <div>الحالة: <strong>${statusText}</strong></div>
+            </div>
+          </div>
+          <div class="ps-summary">
+            <div class="ps-box"><div class="lbl">الرصيد الحالي</div><div class="val">${fmt(sum.absBalance)} ج.س</div></div>
+            <div class="ps-box"><div class="lbl">إجمالي الوارد</div><div class="val" style="color:#059669;">${fmt(sum.totalIn)} ج.س</div></div>
+            <div class="ps-box"><div class="lbl">إجمالي المنصرف</div><div class="val" style="color:#e11d48;">${fmt(sum.totalOut)} ج.س</div></div>
+            <div class="ps-box"><div class="lbl">عدد الحركات</div><div class="val">${txs.length}</div></div>
+          </div>
+          <table class="ps-table">
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>التفاصيل</th>
+                <th>العملية</th>
+                <th>المبلغ</th>
+                <th>الرصيد</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml || '<tr><td colspan="5" style="text-align:center; padding:18px;">لا توجد حركات مسجلة</td></tr>'}
+            </tbody>
+          </table>
+          <div class="ps-footer">تم الإنشاء بواسطة تطبيق ديوني · جميع المبالغ بالجنيه السوداني (ج.س)</div>
+        `;
+        closeModal('shareModal');
+        setTimeout(() => window.print(), 180);
+      }
+
+      document.getElementById('exportStmtPngBtn').addEventListener('click', () => {
+        const acc = state.accounts.find((a) => a.id === activeAccountId);
+        if (!acc) return;
+        exportStatementAsPNG(acc);
+      });
+      document.getElementById('exportStmtPdfBtn').addEventListener('click', () => {
+        const acc = state.accounts.find((a) => a.id === activeAccountId);
+        if (!acc) return;
+        exportStatementAsPDF(acc);
+      });
+
+      /* ---- Automatic & Manual Update Checker (version.json) ---- */
+      let availableUpdate = null;
+
+      function compareVersions(a, b) {
+        const pa = String(a || '0').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+        const pb = String(b || '0').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+        const len = Math.max(pa.length, pb.length);
+        for (let i = 0; i < len; i++) {
+          const va = pa[i] || 0;
+          const vb = pb[i] || 0;
+          if (va > vb) return 1;
+          if (va < vb) return -1;
+        }
+        return 0;
+      }
+
+      function renderUpdateModal(info) {
+        document.getElementById('updateModalVer').textContent = `الإصدار الجديد v${info.version}`;
+        const listEl = document.getElementById('updateNotesList');
+        const notes = Array.isArray(info.notes) && info.notes.length
+          ? info.notes
+          : ['تحسينات عامة وإصلاحات في الأداء والاستقرار'];
+        listEl.innerHTML = notes.map((n) => `<li><span>${escapeHtml(String(n))}</span></li>`).join('');
+        openModal('updateModal');
+      }
+
+      async function checkForUpdates(manual = false) {
+        const statusEl = document.getElementById('updateStatusText');
+        const badgePill = document.getElementById('updateBadgePill');
+        const openBtn = document.getElementById('openAvailableUpdateBtn');
+        const dotEl = document.getElementById('navUpdateDot');
+
+        if (manual && statusEl) {
+          statusEl.textContent = 'جاري التحقق من التحديثات...';
+        }
+        try {
+          const res = await fetch(`${UPDATE_JSON_URL}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error('Network error');
+          const data = await res.json();
+          if (data && data.version && compareVersions(data.version, APP_VERSION) > 0) {
+            availableUpdate = data;
+            if (dotEl) dotEl.classList.add('show');
+            if (badgePill) badgePill.textContent = `متاح v${data.version}`;
+            if (openBtn) openBtn.style.display = 'inline-flex';
+            if (statusEl) statusEl.textContent = `يوجد إصدار جديد (v${data.version}) جاهز للتحميل!`;
+            if (manual) {
+              closeModal('aboutModal');
+              renderUpdateModal(data);
+            } else if (!sessionStorage.getItem('deyouni_update_dismissed_' + data.version)) {
+              sessionStorage.setItem('deyouni_update_dismissed_' + data.version, '1');
+              renderUpdateModal(data);
+            }
+          } else {
+            availableUpdate = null;
+            if (dotEl) dotEl.classList.remove('show');
+            if (badgePill) badgePill.textContent = `v${APP_VERSION}`;
+            if (openBtn) openBtn.style.display = 'none';
+            if (statusEl) statusEl.textContent = `أنت تستخدم أحدث إصدار حالياً (v${APP_VERSION}).`;
+            if (manual) showToast('أنت على أحدث إصدار');
+          }
+        } catch (err) {
+          if (statusEl && manual) {
+            statusEl.textContent = 'تعذر التحقق الآن. تأكد من اتصالك بالإنترنت.';
+            showToast('تعذر الاتصال بخادم التحديثات');
+          }
+        }
+      }
+
+      document.getElementById('checkUpdateBtn').addEventListener('click', () => checkForUpdates(true));
+      document.getElementById('openAvailableUpdateBtn').addEventListener('click', () => {
+        if (availableUpdate) {
+          closeModal('aboutModal');
+          renderUpdateModal(availableUpdate);
+        }
+      });
+      document.getElementById('updateDownloadBtn').addEventListener('click', () => {
+        const target = (availableUpdate && (availableUpdate.apkUrl || availableUpdate.pwaUrl)) || 'https://github.com/essam141/deyouni-app/actions';
+        window.open(target, '_blank', 'noopener,noreferrer');
+      });
+      document.getElementById('updateBackupFirstBtn').addEventListener('click', () => {
+        closeModal('updateModal');
+        openModal('backupModal');
+      });
+
+      /* Sync PIN UI & startup lock/update checks */
+      syncPinSettingsUI();
+      if (getPinConfig().enabled) {
+        showPinOverlay('unlock');
+      } else {
+        setTimeout(() => checkForUpdates(false), 1800);
+      }
 
       /* Initial Render */
       renderHome();
