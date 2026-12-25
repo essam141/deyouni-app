@@ -33,21 +33,24 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Generate Deyouni Icons, Splash Screen & Edge-to-Edge Colors
+      - name: Apply Official Deyouni Icon, Splash Screen & Safe Colors
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq librsvg2-bin python3-pil
-          rsvg-convert -w 1024 -h 1024 icon.svg -o /tmp/icon_1024.png
+          if [ -f app-icon.png ]; then
+            cp app-icon.png /tmp/icon_1024.png
+          else
+            rsvg-convert -w 1024 -h 1024 icon.svg -o /tmp/icon_1024.png
+          fi
           python3 - << 'PY'
           import os, glob, re
           from PIL import Image, ImageDraw
 
-          icon = Image.open('/tmp/icon_1024.png').convert('RGBA')
+          icon = Image.open('/tmp/icon_1024.png').convert('RGBA').resize((1024, 1024), Image.LANCZOS)
           res = 'android/app/src/main/res'
-          bg_hex = '#050f0c'
-          bg_rgb = (5, 15, 12, 255)
+          bg_hex = '#063d2e'
+          bg_rgb = (6, 61, 46, 255)
 
-          # Launcher icons (standard + round)
           sizes = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
           for dens, sz in sizes.items():
               d = f'{res}/mipmap-{dens}'
@@ -61,19 +64,13 @@ jobs:
               rnd.paste(resized, (0, 0), mask)
               rnd.save(f'{d}/ic_launcher_round.png')
 
-          # Adaptive icon foreground (safe zone centered)
           fg_sizes = {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}
           for dens, sz in fg_sizes.items():
               d = f'{res}/mipmap-{dens}'
               os.makedirs(d, exist_ok=True)
-              canvas = Image.new('RGBA', (sz, sz), (0, 0, 0, 0))
-              inner = int(sz * 0.70)
-              resized = icon.resize((inner, inner), Image.LANCZOS)
-              off = (sz - inner) // 2
-              canvas.paste(resized, (off, off), resized)
-              canvas.save(f'{d}/ic_launcher_foreground.png')
+              resized = icon.resize((sz, sz), Image.LANCZOS)
+              resized.save(f'{d}/ic_launcher_foreground.png')
 
-          # Adaptive icon background color
           bg_xml = f'{res}/values/ic_launcher_background.xml'
           with open(bg_xml, 'w', encoding='utf-8') as f:
               f.write(f'''<?xml version="1.0" encoding="utf-8"?>
@@ -82,16 +79,14 @@ jobs:
           </resources>
           ''')
 
-          # Dark Emerald Splash Screen
           splash = Image.new('RGBA', (1080, 1920), bg_rgb)
-          center_icon = icon.resize((360, 360), Image.LANCZOS)
-          splash.paste(center_icon, ((1080 - 360) // 2, (1920 - 360) // 2), center_icon)
+          center_icon = icon.resize((380, 380), Image.LANCZOS)
+          splash.paste(center_icon, ((1080 - 380) // 2, (1920 - 380) // 2), center_icon)
           os.makedirs(f'{res}/drawable', exist_ok=True)
           splash.convert('RGB').save(f'{res}/drawable/splash.png', quality=95)
           for sp in glob.glob(f'{res}/drawable*/splash.png'):
               splash.convert('RGB').save(sp, quality=95)
 
-          # Fix top/bottom dark bars (Light Mode default harmony)
           styles_path = f'{res}/values/styles.xml'
           if os.path.exists(styles_path):
               st = open(styles_path, 'r', encoding='utf-8').read()
@@ -101,15 +96,11 @@ jobs:
                   <item name="android:windowLightStatusBar">true</item>
                   <item name="android:windowLightNavigationBar">true</item>
               '''
-              st = re.sub(
-                  r'(<item name="android:background">).*?(</item>)',
-                  r'\1#eaf6f1\2',
-                  st
-              )
+              st = re.sub(r'(<item name="android:background">).*?(</item>)', r'\1#eaf6f1\2', st)
               if 'android:statusBarColor' not in st:
                   st = st.replace('</style>', extra + '    </style>', 1)
               open(styles_path, 'w', encoding='utf-8').write(st)
-          print('Icons, splash, and bar colors applied!')
+          print('Official Deyouni icon, splash, and safe colors applied!')
           PY
 
       - name: Build Debug APK
