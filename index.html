@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#059669" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -60,8 +60,8 @@
       --glass-border-subtle: rgba(15, 55, 42, 0.07);
       --glass-highlight: rgba(255, 255, 255, 0.78);
       --text-primary: #0b241c;
-      --text-secondary: #3b5f52;
-      --text-muted: #648479;
+      --text-secondary: #2b4e41;
+      --text-muted: #4e6f63;
       --emerald: #059669;
       --emerald-bright: #059669;
       --emerald-soft: rgba(16, 185, 129, 0.14);
@@ -92,48 +92,20 @@
       transition: background-color 0.35s ease, color 0.35s ease;
     }
 
-    /* Ambient Emerald Glass Aurora Background */
+    /* Ambient Emerald Glass Aurora Background (GPU-lightweight static gradients for 60fps scroll) */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
-      overflow: hidden;
       pointer-events: none;
+      contain: strict;
+      transform: translateZ(0);
+      background:
+        radial-gradient(62% 40% at 88% 4%, var(--bg-orb-1) 0%, transparent 72%),
+        radial-gradient(58% 38% at 6% 44%, var(--bg-orb-2) 0%, transparent 72%),
+        radial-gradient(54% 34% at 68% 96%, var(--bg-orb-3) 0%, transparent 70%);
     }
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(78px);
-      will-change: transform;
-      animation: floatOrb 18s ease-in-out infinite alternate;
-    }
-    .orb-1 {
-      width: 360px;
-      height: 360px;
-      top: -90px;
-      right: -80px;
-      background: var(--bg-orb-1);
-    }
-    .orb-2 {
-      width: 320px;
-      height: 320px;
-      top: 38%;
-      left: -100px;
-      background: var(--bg-orb-2);
-      animation-delay: -6s;
-    }
-    .orb-3 {
-      width: 280px;
-      height: 280px;
-      bottom: -80px;
-      right: 10%;
-      background: var(--bg-orb-3);
-      animation-delay: -11s;
-    }
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(-24px, 28px) scale(1.08); }
-    }
+    .orb { display: none; }
 
     /* App Shell */
     .app-shell {
@@ -142,7 +114,7 @@
       max-width: 460px;
       margin: 0 auto;
       min-height: 100vh;
-      padding: 18px 16px 112px;
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(116px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
     }
@@ -152,9 +124,7 @@
 
     /* Glass Primitives */
     .glass-card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+      background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.02)), var(--glass-bg);
       border: 1px solid var(--glass-border-subtle);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-glass);
@@ -180,16 +150,12 @@
         radial-gradient(120% 100% at 85% 0%, rgba(16, 185, 129, 0.24) 0%, transparent 55%),
         radial-gradient(100% 90% at 10% 100%, rgba(244, 63, 94, 0.14) 0%, transparent 58%),
         var(--glass-bg);
-      backdrop-filter: blur(26px);
-      -webkit-backdrop-filter: blur(26px);
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-glass);
     }
     .glass-pill {
       background: var(--glass-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--glass-border-subtle);
       box-shadow: var(--shadow-sm);
     }
@@ -306,8 +272,6 @@
       border-radius: 50%;
       border: 1px solid var(--glass-border-subtle);
       background: var(--glass-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
       color: var(--text-primary);
       display: inline-flex;
       align-items: center;
@@ -469,8 +433,6 @@
       border-radius: var(--radius-md);
       border: 1px solid var(--glass-border-subtle);
       background: var(--glass-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       color: var(--text-primary);
       font-family: inherit;
       font-size: 14px;
@@ -490,8 +452,6 @@
       padding: 4px;
       border-radius: var(--radius-md);
       background: var(--glass-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--glass-border-subtle);
       margin-bottom: 14px;
     }
@@ -522,9 +482,7 @@
     .account-card {
       padding: 13px 14px;
       border-radius: var(--radius-md);
-      background: var(--glass-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.02)), var(--glass-bg);
       border: 1px solid var(--glass-border-subtle);
       box-shadow: var(--shadow-sm);
       display: flex;
@@ -865,8 +823,9 @@
     }
     .tx-table td.col-note {
       white-space: normal;
+      overflow-wrap: anywhere;
       min-width: 64px;
-      max-width: 110px;
+      max-width: 114px;
       line-height: 1.35;
     }
     .tx-table tr:last-child td { border-bottom: none; }
@@ -950,9 +909,10 @@
     /* Bottom Floating Liquid Emerald Glass Dock */
     .bottom-nav {
       position: fixed;
-      bottom: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
       left: 50%;
-      transform: translateX(-50%);
+      transform: translateX(-50%) translateZ(0);
+      will-change: transform;
       width: calc(100% - 26px);
       max-width: 434px;
       z-index: 40;
@@ -964,8 +924,8 @@
         rgba(255, 255, 255, 0.12) 48%,
         rgba(16, 185, 129, 0.12) 100%
       );
-      backdrop-filter: blur(28px) saturate(195%) brightness(1.06);
-      -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.06);
+      backdrop-filter: blur(20px) saturate(185%) brightness(1.05);
+      -webkit-backdrop-filter: blur(20px) saturate(185%) brightness(1.05);
       border: 1px solid rgba(255, 255, 255, 0.52);
       box-shadow:
         0 18px 42px rgba(4, 34, 24, 0.18),
@@ -1000,8 +960,8 @@
         rgba(12, 34, 28, 0.22) 52%,
         rgba(16, 185, 129, 0.12) 100%
       );
-      backdrop-filter: blur(28px) saturate(180%) brightness(1.12);
-      -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.12);
+      backdrop-filter: blur(20px) saturate(175%) brightness(1.10);
+      -webkit-backdrop-filter: blur(20px) saturate(175%) brightness(1.10);
       border: 0.5px solid rgba(255, 255, 255, 0.20);
       box-shadow:
         0 20px 48px rgba(0, 0, 0, 0.52),
@@ -1242,15 +1202,17 @@
     <section class="view active" id="view-home">
       <header class="top-header">
         <div class="brand-group">
-          <div class="brand-icon" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-              <path d="M10 38 H26 C32 38, 32 24, 38 24 H54" stroke="url(#waveGradSm)" stroke-width="4" stroke-linecap="round"/>
-              <path d="M20 23 V31 M16 27 H24" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
-              <path d="M39 34 H48" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/>
+          <div class="brand-icon" aria-hidden="true" style="background:linear-gradient(145deg,#0e7a56,#063d2e); border-color:rgba(52,211,153,0.42);">
+            <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
+              <path d="M11 33 C20 46, 28 43, 32 32 C36 21, 44 18, 53 31" stroke="url(#waveGradSm)" stroke-width="6.5" stroke-linecap="round"/>
+              <path d="M11 33 C20 46, 28 43, 32 32 C36 21, 44 18, 53 31" stroke="rgba(255,255,255,0.45)" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="11" cy="33" r="4.8" fill="#6ee7b7"/>
+              <circle cx="53" cy="31" r="4.8" fill="#fb7185"/>
               <defs>
-                <linearGradient id="waveGradSm" x1="10" y1="38" x2="54" y2="24" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#34d399"/>
-                  <stop offset="1" stop-color="#fb7185"/>
+                <linearGradient id="waveGradSm" x1="11" y1="33" x2="53" y2="31" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#34d399"/>
+                  <stop offset="50%" stop-color="#ecfdf5"/>
+                  <stop offset="100%" stop-color="#fb7185"/>
                 </linearGradient>
               </defs>
             </svg>
@@ -1391,6 +1353,7 @@
         </div>
       </div>
 
+      <div id="reportEmptyHint" class="glass-card" style="display:none; padding:12px 14px; margin-bottom:14px; text-align:center; font-size:12.5px; color:var(--text-secondary);">لا توجد حركات مسجلة اليوم — اضغط على <strong>الشهر</strong> أو <strong>الكل</strong> لعرض باقي السجل.</div>
       <div class="glass-card report-footer-card">
         <div class="report-footer-item">
           <div class="lbl">الحسابات المسجلة</div>
@@ -1612,21 +1575,23 @@
   <!-- Modal: About -->
   <div class="modal-backdrop" id="aboutModal">
     <div class="modal-card" style="text-align:center;">
-      <div class="brand-icon" style="width:64px; height:64px; border-radius:20px; margin:0 auto 14px;">
-        <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
-          <path d="M10 38 H26 C32 38, 32 24, 38 24 H54" stroke="url(#waveGradAb)" stroke-width="4" stroke-linecap="round"/>
-          <path d="M20 23 V31 M16 27 H24" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
-          <path d="M39 34 H48" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/>
+      <div class="brand-icon" style="width:64px; height:64px; border-radius:20px; margin:0 auto 14px; background:linear-gradient(145deg,#0e7a56,#063d2e); border-color:rgba(52,211,153,0.42);">
+        <svg width="40" height="40" viewBox="0 0 64 64" fill="none">
+          <path d="M11 33 C20 46, 28 43, 32 32 C36 21, 44 18, 53 31" stroke="url(#waveGradAb)" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M11 33 C20 46, 28 43, 32 32 C36 21, 44 18, 53 31" stroke="rgba(255,255,255,0.45)" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="11" cy="33" r="4.8" fill="#6ee7b7"/>
+          <circle cx="53" cy="31" r="4.8" fill="#fb7185"/>
           <defs>
-            <linearGradient id="waveGradAb" x1="10" y1="38" x2="54" y2="24" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#34d399"/>
-              <stop offset="1" stop-color="#fb7185"/>
+            <linearGradient id="waveGradAb" x1="11" y1="33" x2="53" y2="31" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="50%" stop-color="#ecfdf5"/>
+              <stop offset="100%" stop-color="#fb7185"/>
             </linearGradient>
           </defs>
         </svg>
       </div>
       <h2 class="modal-title" style="margin-bottom:4px;">تطبيق ديوني</h2>
-      <div style="margin-bottom:12px;"><span class="badge badge-emerald num">v1.0.0 · Emerald Glass</span></div>
+      <div style="margin-bottom:12px;"><span class="badge badge-emerald num">v1.1.0 · Emerald Glass</span></div>
       <p class="modal-desc">تطبيق مالي شخصي عصري لإدارة الديون والحسابات اليومية (لك وعليك) بالجنيه السوداني، مع حفظ تلقائي وآمن للبيانات داخل جهازك.</p>
       <div class="btn btn-glass btn-full" style="margin-bottom:10px; color:var(--emerald-bright); cursor:default;">Designed By Essam</div>
       <button class="btn btn-emerald btn-full" type="button" data-close="aboutModal">إغلاق</button>
@@ -2025,6 +1990,10 @@
 
         document.getElementById('reportAccountCount').textContent = fmt(state.accounts.length);
         document.getElementById('reportTxCount').textContent = fmt(txs.length);
+        const hintEl = document.getElementById('reportEmptyHint');
+        if (hintEl) {
+          hintEl.style.display = (txs.length === 0 && currentPeriod === 'today') ? 'block' : 'none';
+        }
       }
 
       /* Render Statement */
